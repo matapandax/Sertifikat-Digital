@@ -1,58 +1,181 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Sertifikat Digital
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi Laravel untuk mockup platform penerbitan, pengelolaan, dan verifikasi sertifikat digital. Tampilan dan alurnya dibuat seperti dashboard credential modern: ada manajemen group/course, desain sertifikat, penerbitan credential massal, halaman verifikasi publik, analytics, credit usage, integrasi, dan proof blockchain yang statusnya ditampilkan secara jujur sesuai konfigurasi.
 
-## About Laravel
+Repository ini berisi source aplikasi. Folder ekspor desain `Flow_Certificate/` sengaja tidak ikut GitHub karena ukurannya besar dan hanya dipakai sebagai referensi lokal.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fitur Utama
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- Dashboard credential dengan ringkasan issued, opened, shared, dan activity.
+- Manajemen group/course untuk menampung credential per program.
+- Editor dan daftar desain sertifikat digital.
+- Penerbitan credential manual, import, export, dan download template.
+- Halaman detail credential dengan link publik dan proof.
+- Verifikasi publik lewat verification key: `/verify/{verificationKey}`.
+- Verifikasi proof blockchain lewat block hash: `/credentials/verify/{blockHash}`.
+- Credit ledger sederhana untuk top up dan penggunaan penerbitan credential.
+- Integrasi Open edX, LinkedIn, dan webhook sebagai konfigurasi awal.
+- Blockchain anchoring opsional untuk Polygon Amoy atau jaringan lain via JSON-RPC.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Stack
 
-## Learning Laravel
+- PHP 8.3+
+- Laravel 13
+- SQLite sebagai default local database
+- Vite 8
+- Tailwind CSS 4
+- Pest untuk test
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Setup Lokal
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Clone repository:
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/matapandax/Sertifikat-Digital.git
+cd Sertifikat-Digital
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Install dependency:
 
-## Contributing
+```bash
+composer install
+npm install
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Siapkan environment:
 
-## Code of Conduct
+```bash
+cp .env.example .env
+php artisan key:generate
+touch database/database.sqlite
+php artisan migrate --seed
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Build asset:
 
-## Security Vulnerabilities
+```bash
+npm run build
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Jalankan aplikasi:
 
-## License
+```bash
+php artisan serve
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Lalu buka:
+
+```text
+http://127.0.0.1:8000
+```
+
+Jika memakai Laravel Herd, park folder `Herd` dan buka:
+
+```text
+http://sertifikat.test
+```
+
+## Perintah Pengembangan
+
+Jalankan Vite saat mengembangkan UI:
+
+```bash
+npm run dev
+```
+
+Jalankan test:
+
+```bash
+php artisan test
+```
+
+Atau lewat script Composer:
+
+```bash
+composer test
+```
+
+## Route Penting
+
+| Halaman | Route |
+| --- | --- |
+| Dashboard | `/` |
+| Groups | `/groups` |
+| Designs | `/designs` |
+| Design editor | `/designs/editor` |
+| Collections | `/collections` |
+| Analytics | `/analytics` |
+| Integrations | `/integrations` |
+| Create credential | `/credentials/create` |
+| Public verification | `/verify/{verificationKey}` |
+| Blockchain proof | `/credentials/verify/{blockHash}` |
+
+## Blockchain Proof
+
+Blockchain bersifat opsional. Default `.env.example` mematikan blockchain:
+
+```env
+BLOCKCHAIN_ENABLED=false
+BLOCKCHAIN_NETWORK=polygon-amoy
+BLOCKCHAIN_CHAIN_ID=80002
+BLOCKCHAIN_RPC_URL=
+BLOCKCHAIN_FROM_ADDRESS=
+BLOCKCHAIN_TO_ADDRESS=
+BLOCKCHAIN_EXPLORER_URL=https://amoy.polygonscan.com/tx/
+```
+
+Jika `BLOCKCHAIN_ENABLED=false` atau RPC belum lengkap, aplikasi tidak akan menampilkan bukti palsu sebagai sudah anchored. Status proof akan tetap menunjukkan kondisi yang sesuai, misalnya pending configuration.
+
+Untuk mencoba anchoring ulang setelah konfigurasi RPC tersedia:
+
+```bash
+php artisan certificates:anchor-blockchain
+```
+
+Batasi jumlah record:
+
+```bash
+php artisan certificates:anchor-blockchain --limit=10
+```
+
+## Data Demo
+
+Seeder mengisi data awal berupa:
+
+- user demo `test@example.com`
+- group/course contoh
+- credential contoh
+- desain sertifikat awal
+- credit top up awal
+- konfigurasi integrasi Open edX, LinkedIn, dan webhook
+
+Jalankan ulang seeder:
+
+```bash
+php artisan migrate:fresh --seed
+```
+
+## Catatan Repository
+
+Yang tidak ikut GitHub:
+
+- `.env`
+- `database/*.sqlite`
+- `vendor/`
+- `node_modules/`
+- `storage` runtime cache/log
+- `bootstrap/cache/*.php`
+- `Flow_Certificate/`
+
+Yang ikut GitHub:
+
+- source Laravel
+- migration dan seeder
+- view Blade
+- CSS/JS aplikasi
+- asset publik kecil di `public/flow-assets`
+- test
+
+## Status
+
+Ini adalah mockup fungsional untuk sertifikat digital. Beberapa integrasi eksternal disiapkan sebagai konfigurasi dan UI, tetapi tetap perlu credential/API production jika ingin dipakai sebagai sistem live.
